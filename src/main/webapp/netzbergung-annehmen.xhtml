@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+
+<f:metadata>
+	<f:viewParam name="netzId" value="#{bergungController.gewähltesNetzId}" />
+	<f:viewAction action="#{bergungController.laden}" />
+</f:metadata>
+
+<h:head>
+	<title>SHEA SEPHERD</title>
+	<link rel="stylesheet" type="text/css" media="screen" href="styles.css" />
+</h:head>
+<h:body>
+	<h1>WEB-APP für Geisternetzfunde</h1>
+	<h:form id="bergungForm">
+		<p:panel class="ueberschrift" header="Bergung übernehmen">
+			<h:panelGrid columns="2" style="margin: 0 auto;">
+				<p:outputLabel value="Netz-Nr:" />
+				<h:outputText value="#{bergungController.gewähltesNetz.id}" />
+				<p:outputLabel value="Koordinaten:" />
+				<h:outputText value="#{bergungController.gewähltesNetz.breit1}°#{bergungController.gewähltesNetz.breit2} Nord / #{bergungController.gewähltesNetz.lang1}°#{bergungController.gewähltesNetz.lang2} Ost" />
+
+				<p:outputLabel for="bName" value="Name:" />
+				<p:inputText id="bName" value="#{bergungController.berger.name}"
+					required="true" />
+
+				<p:outputLabel for="bTel" value="Ihre Telefonnummer:" />
+				<p:inputText id="bTel" value="#{bergungController.berger.telefon}"
+					required="true" />
+
+				<f:facet name="footer">
+					<p:commandButton value="Bergung ankündigen"
+						action="#{bergungController.registrieren}" update="bergungForm" />
+				</f:facet>
+			</h:panelGrid>
+		</p:panel>
+	</h:form>
+</h:body>
+</html>

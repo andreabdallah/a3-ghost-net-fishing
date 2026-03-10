@@ -1,0 +1,117 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+
+<html xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+<h:head>
+	<title>SHEA SEPHERD</title>
+	<link rel="stylesheet" type="text/css" media="screen" href="styles.css" />
+	<link rel="stylesheet"
+		href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+	<style>
+/* Container für die Karte [cite: 2026-01-10] */
+#map {
+	height: 400px;
+	width: 100%;
+	border-radius: 8px;
+	margin-top: 20px;
+	border: 1px solid #ccc;
+}
+</style>
+</h:head>
+<h:body>
+	<h1>WEB-APP für Geisternetzfunde</h1>
+	<div style="text-align: center; margin-bottom: 20px;">
+		<h2>Übersicht</h2>
+	</div>
+	<div id="map"></div>
+	<h:form id="listenForm">
+		<p:dataTable id="netzTabelle" var="netz"
+			value="#{geisternetzListe.liste}">
+			<p:column headerText="Nr" style="width: 15">
+				<h:outputText value="#{netz.id}" />
+			</p:column>
+			<p:column headerText="Koordinaten" style="width: 120">
+				<h:outputText value="#{netz.breit1}." />
+				<h:outputText value="#{netz.breit2}°Nord ">
+					<f:convertNumber minIntegerDigits="5" />
+				</h:outputText>
+				<h:outputText value="#{netz.lang1}." />
+				<h:outputText value="#{netz.lang2}°Ost">
+					<f:convertNumber minIntegerDigits="5" />
+				</h:outputText>
+			</p:column>
+
+			<p:column headerText="Größe" style="width: 100">
+				<h:outputText value="#{netz.netzgroesse}" />
+			</p:column>
+
+			<p:column headerText="Status" style="width: 220">
+				<h:panelGroup id="statusWrapper"
+					style="display: flex; align-items: center; gap: 8px;">
+					<p:selectOneMenu value="#{netz.netzstatus}" style="min-width: 205">
+						<f:selectItem itemLabel="Gemeldet" itemValue="gemeldet" />
+						<f:selectItem itemLabel="Bergung bevorstehend"
+							itemValue="Bergung bevorstehend" />
+						<f:selectItem itemLabel="Geborgen" itemValue="geborgen" />
+						<f:selectItem itemLabel="Verschollen" itemValue="verschollen" />
+						<p:ajax event="change" process="@this" update="netzTabelle" />
+					</p:selectOneMenu>
+
+					<h:panelGroup id="iconBox">
+						<i class="pi pi-info-circle" style="color: #2196F3; cursor: help;" />
+					</h:panelGroup>
+
+					<p:tooltip for="iconBox" value="#{netz.statusBeschreibung}"
+						position="top" />
+				</h:panelGroup>
+			</p:column>
+			<p:column headerText="Bergung" style="width: 100">
+				<p:button value="annehmen" outcome="netzbergung-annehmen"
+					disabled="#{netz.bergendePerson != null || netz.netzstatus != 'gemeldet'}">
+					<f:param name="netzId" value="#{netz.id}" />
+				</p:button>
+			</p:column>
+
+			<p:column headerText="Bergung durch" style="width: 150">
+				<h:outputText value="#{netz.bergendePerson.name}" />
+			</p:column>
+
+			<p:column headerText="Telefon (für evtl.Rückfragen)" style="width: 150">
+				<h:outputText value="#{netz.bergendePerson.telefon}" />
+			</p:column>
+		</p:dataTable>
+	</h:form>
+	<script type="text/javascript">
+    // Karte initialisieren
+    var map = L.map('map').setView([56.-2, 12.0], 5);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Marker aus der Liste generieren
+    <ui:repeat value="#{geisternetzListe.liste}" var="netz">
+        <h:panelGroup rendered="#{netz.netzstatus != 'geborgen' and netz.netzstatus != 'verschollen'}">
+            (function() {
+                // Koordinaten für JS berechnen [cite: 2026-01-10]
+                var lat = #{netz.breit1 + (netz.breit2 / 100000.0)};
+                var lng = #{netz.lang1 + (netz.lang2 / 100000.0)};
+                
+                // fügt Marker hinzu
+                L.marker([lat, lng])
+                    .addTo(map)
+                    .bindPopup("<b>Geisternetz Nr: #{netz.id}</b><br/>" +
+                               "Position: " + lat.toFixed(5) + " / " + lng.toFixed(5) + "<br/>" +
+                               "Größe: #{netz.netzgroesse}<br/>" +
+                               "Status: #{netz.netzstatus}");
+            })();
+        </h:panelGroup>
+    </ui:repeat>
+</script>
+</h:body>
+</html>

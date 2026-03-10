@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+<h:head>
+	<title>SHEA SEPHERD</title>
+	<link rel="stylesheet" type="text/css" media="screen" href="styles.css" />
+</h:head>
+<h:body>
+	<h1>WEB-APP für Geisternetzfunde</h1>
+	<h:form id="meldeForm">
+		<p:panel class="ueberschrift" header="Neuen Netzfund melden">
+			<p style="text-align: center;">
+				<i>schnell und bequem - ohne Registrierung!</i>
+			</p>
+
+			<h:panelGrid columns="2" style="margin: 0 auto;" >
+				<p:outputLabel for="groesse" value="Größe des Netzes:" />
+				<p:selectOneMenu id="groesse"
+					value="#{meldeController.neuesNetz.netzgroesse}">
+					<f:selectItem itemLabel="Klein" itemValue="klein" />
+					<f:selectItem itemLabel="Mittel" itemValue="mittelgross" />
+					<f:selectItem itemLabel="Groß" itemValue="sehr gross" />
+				</p:selectOneMenu>
+
+				<p:outputLabel value="Breitengrad (-90 bis 90):" />
+				<h:panelGroup>
+					<p:inputNumber value="#{meldeController.neuesNetz.breit1}" styleClass="inputFeld1"
+						minValue="-90" maxValue="90" decimalPlaces="0" placeholder="Grad" />
+					<h:outputText value=" . " />
+					<p:inputNumber value="#{meldeController.neuesNetz.breit2}" styleClass="inputFeld2"
+						minValue="0" maxValue="99999" decimalPlaces="0"
+						placeholder="5-stellig" />
+				</h:panelGroup>
+
+				<p:outputLabel value="Längengrad (-180 bis 180):" />
+				<h:panelGroup>
+					<p:inputNumber value="#{meldeController.neuesNetz.lang1}" styleClass="inputFeld1"
+						minValue="-180" maxValue="180" decimalPlaces="0"
+						placeholder="Grad" />
+					<h:outputText value=" . " style="font-weight:bold" />
+					<p:inputNumber value="#{meldeController.neuesNetz.lang2}" styleClass="inputFeld2"
+						minValue="0" maxValue="99999" decimalPlaces="0"
+						placeholder="5-stellig" />
+				</h:panelGroup>
+				<p:outputLabel for="mName" value="Ihr Name (bleibt anonym):" />
+				<p:inputText id="mName" value="#{meldeController.melder.name}"
+					required="true" /> 
+				<p:outputLabel for="mTel"
+					value="Ihre Telefonnummer:" /> 
+				<p:inputText id="mTel" value="#{meldeController.melder.telefon}" />
+
+				<f:facet name="footer">
+					<p:commandButton value="Netzfund absenden"
+						action="#{meldeController.speichern}" update="meldeForm"
+						style="width: 100%; margin-top: 10px;" />
+				</f:facet>
+			</h:panelGrid>
+		</p:panel>
+	</h:form>
+</h:body>
+</html>
